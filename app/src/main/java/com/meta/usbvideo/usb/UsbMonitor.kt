@@ -256,6 +256,17 @@ class UsbMonitor(
     }
   }
 
+  /** Ends the session completely: no automatic Stopped -> Restart transition. */
+  fun onStreamingEnded() {
+    _usbDeviceState.update {
+      if (it is StreamingUsbDeviceState) {
+        ConnectedUsbDevice(it.usbDevice, it.audioStreamingConnection, it.videoStreamingConnection)
+      } else {
+        it
+      }
+    }
+  }
+
   fun onRestartStreaming() {
     _usbDeviceState.update {
       if (it is StreamingUsbDeviceState && (it.streamingStatus == StreamingStatus.Stopped)) {

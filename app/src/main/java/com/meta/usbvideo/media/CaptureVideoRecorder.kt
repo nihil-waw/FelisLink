@@ -218,7 +218,15 @@ object CaptureVideoRecorder {
           ready.countDown()
         }
       }
-      ready.await(6, TimeUnit.SECONDS)
+      val completed = ready.await(6, TimeUnit.SECONDS)
+      if (!completed && setupError == null) {
+        setupError = IllegalStateException("Recording setup timed out")
+      }
+      val error = setupError
+      if (error != null) {
+        Log.e(TAG, "Recording setup failed", error)
+        lastError = error
+      }
       return setupError == null && !closed
     }
 

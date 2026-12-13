@@ -8,6 +8,7 @@
   <string name="recording_started">开始录制采集画面（在副屏时录声音）</string>
   <string name="recording_denied">未授权</string>
   <string name="recording_failed">录制启动失败</string>
+  <string name="recording_failed_reason">录制启动失败：%1$s</string>
   <string name="recording_saved">录制已保存到 Movies/FelisLink</string>
   <string name="recording_notification_channel">屏幕录制</string>
   <string name="recording_notification_channel_summary">FelisLink 录屏时显示</string>

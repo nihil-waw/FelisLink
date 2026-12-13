@@ -379,6 +379,35 @@ class StreamerViewModel(
    *   accepted `ConnectedUsbDevice`, so pressing Reset while watching the picture failed with
    *   "no usable capture format" even though the card was fine.
    */
+  /**
+   * "Reset" next to Start: restart the pipeline with the format currently selected in the status
+   * screen dropdowns. This does not reset user preferences and does not re-run the settings assessor.
+   */
+  fun restartWithSelectedVideoFormat(): Boolean {
+    lastReapplyFailure = null
+    val selected = _videoFormatSelectionStateFlow.value?.videoFormat
+    if (selected == null) {
+      lastReapplyFailure = ReapplyFailure.NO_FORMAT
+      return false
+    }
+    when (val deviceState = usbmon.usbDeviceState.value) {
+      is ConnectedUsbDevice -> {
+        Log.i(TAG, "Restart/start with selected format $selected")
+        return negotiateVideoFormat()
+      }
+      is StreamingUsbDeviceState -> {
+        Log.i(TAG, "Reset streaming with selected format $selected")
+        _videoFormatSelectionStateFlow.value = VideoFormatSelectionState.Negotiated(selected)
+        restartPipelineWith(selected)
+        return true
+      }
+      else -> {
+        lastReapplyFailure = ReapplyFailure.NO_CARD
+        return false
+      }
+    }
+  }
+
   fun reapplySettingsAndStream(): Boolean {
     lastReapplyFailure = null
     when (val deviceState = usbmon.usbDeviceState.value) {
@@ -494,6 +523,20 @@ class StreamerViewModel(
         videoStreamStatus,
         videoStreamMessage,
     )
+  }
+
+  /** Stops native streaming and returns to the connected state without auto-restart. */
+  fun endStreaming() {
+    val state = usbmon.usbDeviceState.value as? StreamingUsbDeviceState ?: return
+    usbmon.onStreamingStopping()
+    EventLooper.post {
+      UsbVideoNativeLibrary.stopUsbAudioStreamingNative()
+      UsbVideoNativeLibrary.disconnectUsbAudioStreamingNative()
+      UsbVideoNativeLibrary.stopUsbVideoStreamingNative()
+      UsbVideoNativeLibrary.disconnectUsbVideoStreamingNative()
+      usbmon.onStreamingEnded()
+      _videoFormatSelectionStateFlow.value = VideoFormatSelectionState.Open(state.videoFormat)
+    }
   }
 
   fun stopStreaming() {

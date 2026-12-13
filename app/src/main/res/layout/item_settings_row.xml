@@ -25,7 +25,7 @@
         android:id="@+id/row_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="?colorPrimary"
+        android:textColor="@color/felis_primary"
         android:textSize="15sp"
         android:textStyle="bold" />
 

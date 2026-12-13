@@ -13,13 +13,16 @@
   <string name="settings_section_display">Picture &amp; display</string>
   <string name="settings_section_about">About</string>
 
-  <string name="settings_theme">App theme</string>
-  <string name="settings_theme_summary">Choose the app color palette. Switching theme restarts the current screen.</string>
-  <string name="theme_dark">Dark (classic)</string>
-  <string name="theme_light">Light</string>
-  <string name="theme_google">Google Material</string>
-  <string name="theme_black">Pure black</string>
 
+  <string name="settings_streaming_scheme">Streaming scheme</string>
+  <string name="settings_streaming_scheme_summary">Placeholder: choose UVC or USB transport. Implementation pending.</string>
+  <string name="streaming_scheme_uvc">UVC</string>
+  <string name="streaming_scheme_usb">USB</string>
+  <string name="streaming_scheme_lan">LAN streaming</string>
+  <string name="settings_special_thanks">Special thanks</string>
+  <string name="settings_special_thanks_note">Thanks to Meta / facebookexperimental for the usb-video baseline, and to the open-source USB Video Class community.</string>
+  <string name="settings_repository">Source repository</string>
+  <string name="settings_repository_url">https://github.com/nihil-waw/FelisLink</string>
   <string name="settings_language">Language</string>
   <string name="settings_language_summary">Follow the system language or force one for FelisLink.</string>
   <string name="language_system">Follow system</string>
@@ -38,6 +41,10 @@
   <string name="resolution_fhd">1920 × 1080</string>
   <string name="resolution_hd">1280 × 720</string>
   <string name="resolution_sd">640 × 480</string>
+  <string name="resolution_custom">Custom capture target %1$d × %2$d</string>
+  <string name="resolution_custom_title">Custom capture target</string>
+  <string name="resolution_custom_width">Width</string>
+  <string name="resolution_custom_height">Height</string>
 
   <string name="settings_color_format">Color format</string>
   <string name="settings_color_format_summary">Preferred UVC pixel format. MJPEG needs less USB bandwidth.</string>
@@ -126,12 +133,16 @@
 
   <!-- fill mode + status reset (0.5.2) -->
   <string name="settings_fill_mode">Picture fill</string>
-  <string name="settings_fill_mode_summary">How the capture picture is fitted into the screen.</string>
-  <string name="fill_mode_original">Original (keep aspect, black bars)</string>
-  <string name="fill_mode_stretch">Stretch (fill, may distort)</string>
-  <string name="fill_mode_crop">Crop (fill, keep aspect, trim edges)</string>
+  <string name="settings_fill_mode_summary">How the capture picture is fitted to the display.</string>
+  <string name="fill_mode_original">Original (show all, may have black bars)</string>
+  <string name="fill_mode_stretch">Stretch (fill screen, may distort)</string>
+  <string name="fill_mode_crop">Crop (fill screen, keep aspect, trim edges)</string>
   <string name="reset_streaming">Reset</string>
-  <string name="reset_streaming_done">Re-matched with current settings: %1$s</string>
+  <string name="end_streaming">End streaming</string>
+  <string name="end_streaming_done">Streaming ended</string>
+  <string name="reset_streaming_done">Stream reset with selected format: %1$s</string>
   <string name="reset_streaming_failed">Reset failed: no usable capture format</string>
   <string name="reset_streaming_need_card">Reset failed: no capture card connected</string>
+  <string name="custom_resolution_not_supported">Custom capture target %1$d × %2$d is not offered by this capture card; showing the closest supported size.</string>
+  <string name="custom_resolution_badge">(custom target)</string>
 </resources>

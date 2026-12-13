@@ -179,25 +179,8 @@ class StatusScreenViewHolder(
     }
     startStreamingButton.setOnClickListener { streamerViewModel.negotiateVideoFormat() }
     resetStreamingButton.setOnClickListener {
-      if (streamerViewModel.reapplySettingsAndStream()) {
-        val preferred = streamerViewModel.captureProfileFlow.value?.preferred
-        Toast.makeText(
-                rootView.context,
-                rootView.context.getString(
-                    R.string.reset_streaming_done,
-                    preferred?.label() ?: "",
-                ),
-                Toast.LENGTH_SHORT,
-            )
-            .show()
-      } else {
-        val messageRes =
-            when (streamerViewModel.lastReapplyFailure) {
-              StreamerViewModel.ReapplyFailure.NO_FORMAT -> R.string.reset_streaming_failed
-              else -> R.string.reset_streaming_need_card
-            }
-        Toast.makeText(rootView.context, messageRes, Toast.LENGTH_SHORT).show()
-      }
+      streamerViewModel.endStreaming()
+      Toast.makeText(rootView.context, R.string.end_streaming_done, Toast.LENGTH_SHORT).show()
     }
   }
 
@@ -276,6 +259,11 @@ class StatusScreenViewHolder(
                   }
                   .collectLatest { (cameraPermission, recordAudioPermission, usbDeviceState) ->
                     onUsbDeviceState(cameraPermission, recordAudioPermission, usbDeviceState)
+                    val activelyStreaming =
+                        usbDeviceState is StreamingUsbDeviceState &&
+                            usbDeviceState.streamingStatus !is StreamingStatus.Stopping &&
+                            usbDeviceState.streamingStatus != StreamingStatus.Stopped
+                    resetStreamingButton.isVisible = activelyStreaming
                   }
             }
           }
@@ -295,7 +283,6 @@ class StatusScreenViewHolder(
         videoFrameSizeSelector.isVisible = true
         videoFrameFpsSelector.isVisible = true
         startStreamingButton.isVisible = true
-        resetStreamingButton.isVisible = true
         if (selectedVideoFormat.fps < 30) {
           videoFormatSelectorMessage.text =
               context.getString(
@@ -317,9 +304,6 @@ class StatusScreenViewHolder(
         videoFrameSizeSelector.isVisible = true
         videoFrameFpsSelector.isVisible = true
         startStreamingButton.isVisible = false
-        // Reset stays available while streaming: it re-matches the stored settings and restarts
-        // the pipeline instead of silently doing nothing.
-        resetStreamingButton.isVisible = true
         videoFormatSelectorMessage.isVisible = false
 
         videoFormatSelector.isEnabled = false
@@ -333,7 +317,6 @@ class StatusScreenViewHolder(
         videoFrameSizeSelector.isVisible = true
         videoFrameFpsSelector.isVisible = true
         startStreamingButton.isVisible = true
-        resetStreamingButton.isVisible = true
         videoFormatSelectorMessage.isVisible = true
 
         videoFormatSelector.isEnabled = true
@@ -360,10 +343,43 @@ class StatusScreenViewHolder(
     videoFormatSelector.setSelection(formatList.indexOf(selectedVideoFormat.fourccFormat).coerceAtLeast(0))
 
     val sizeListMap = formatSizeAndFpsGroups.getValue(selectedVideoFormat.fourccFormat)
-    val sizeList = sizeListMap.keys.toList()
-    videoFrameSizeSelector.adapter = whiteSpinnerAdapter(sizeList.map { "${it.width}x${it.height}" })
+    val store = SettingsStore.get(context)
+    val customSize =
+        if (store.resolution == ResolutionPref.CUSTOM) {
+          Size(store.customResolutionWidth, store.customResolutionHeight)
+        } else {
+          null
+        }
+    val rawSizeList = sizeListMap.keys.toList()
+    val sizeList =
+        if (customSize != null && rawSizeList.contains(customSize)) {
+          listOf(customSize) + rawSizeList.filter { it != customSize }
+        } else {
+          rawSizeList
+        }
+    val sizeLabels =
+        sizeList.map { size ->
+          if (size == customSize) size.width.toString() + "x" + size.height.toString() + context.getString(R.string.custom_resolution_badge)
+          else size.width.toString() + "x" + size.height.toString()
+        }
+    videoFrameSizeSelector.adapter = whiteSpinnerAdapter(sizeLabels)
     videoFrameSizeSelector.tag = sizeList
     videoFrameSizeSelector.setSelection(sizeList.indexOf(selectedVideoFormat.size).coerceAtLeast(0))
+
+    if (
+        customSize != null &&
+            !rawSizeList.contains(customSize) &&
+            selection !is VideoFormatSelectionState.NegotiationError
+    ) {
+      videoFormatSelectorMessage.text =
+          context.getString(
+              R.string.custom_resolution_not_supported,
+              customSize.width,
+              customSize.height,
+          )
+      videoFormatSelectorMessage.setTextAppearance(R.style.status_subtitle_warn)
+      videoFormatSelectorMessage.isVisible = true
+    }
 
     val fpsList = sizeListMap.getValue(selectedVideoFormat.size)
     videoFrameFpsSelector.adapter = whiteSpinnerAdapter(fpsList.map { "${it} fps" })

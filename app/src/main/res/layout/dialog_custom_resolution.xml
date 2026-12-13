@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+  <EditText
+      android:id="@+id/custom_width"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:hint="@string/resolution_custom_width"
+      android:inputType="number"
+      android:textColor="@color/felis_text_primary" />
+
+  <EditText
+      android:id="@+id/custom_height"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="12dp"
+      android:hint="@string/resolution_custom_height"
+      android:inputType="number"
+      android:textColor="@color/felis_text_primary" />
+</LinearLayout>

@@ -57,7 +57,7 @@ limitations under the License.
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="8dp"
-        android:background="?cardBackgroundColor"
+        android:background="@color/felis_card"
         android:clickable="true"
         android:focusable="true"
         >
@@ -118,7 +118,7 @@ limitations under the License.
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="8dp"
-        android:background="?cardBackgroundColor"
+        android:background="@color/felis_card"
         android:clickable="true"
         android:focusable="true"
         >
@@ -179,7 +179,7 @@ limitations under the License.
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="8dp"
-        android:background="?cardBackgroundColor"
+        android:background="@color/felis_card"
         android:clickable="true"
         android:focusable="true"
         >
@@ -307,7 +307,7 @@ limitations under the License.
           android:layout_weight="2"
           android:text="@string/start_streaming"
           android:visibility="gone"
-          android:backgroundTint="?colorPrimary"
+          android:backgroundTint="@color/felis_primary"
           android:textColor="#FFFFFF"
           />
       <Button
@@ -316,8 +316,8 @@ limitations under the License.
           android:layout_height="48dp"
           android:layout_marginStart="8dp"
           android:layout_weight="1"
-          android:backgroundTint="#33808080"
-          android:text="@string/reset_streaming"
+          android:backgroundTint="#D93025"
+          android:text="@string/end_streaming"
           android:textColor="#FFFFFF"
           android:visibility="gone"
           />

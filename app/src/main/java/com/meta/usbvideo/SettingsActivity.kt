@@ -16,6 +16,8 @@
 package com.meta.usbvideo
 
 import android.app.AlertDialog
+import android.net.Uri
+import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -43,17 +45,14 @@ class SettingsActivity : ComponentActivity() {
   private lateinit var settings: SettingsStore
   private lateinit var rows: LinearLayout
   private var recreatedForLocale = false
-  private var appliedTheme = ThemePref.DARK
 
   override fun attachBaseContext(newBase: android.content.Context) {
     super.attachBaseContext(LocaleSupport.wrap(newBase))
-    ThemeHelper.apply(this)
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     settings = SettingsStore.get(this)
-    appliedTheme = settings.theme
     applyRotation()
     setContentView(R.layout.activity_settings)
     rows = findViewById(R.id.settings_rows)
@@ -65,11 +64,6 @@ class SettingsActivity : ComponentActivity() {
     super.onResume()
     applyRotation()
     applyWindowSettings()
-    if (settings.theme != appliedTheme) {
-      appliedTheme = settings.theme
-      recreate()
-      return
-    }
     val desired = settings.language
     if (desired.tag != null && !recreatedForLocale) {
       val current = resources.configuration.locales[0].toLanguageTag()
@@ -114,20 +108,16 @@ class SettingsActivity : ComponentActivity() {
 
     addSection(R.string.settings_section_general)
     addChoiceRow(
-        R.string.settings_theme,
-        R.string.settings_theme_summary,
-        themeLabel(settings.theme),
+        R.string.settings_streaming_scheme,
+        R.string.settings_streaming_scheme_summary,
+        getString(R.string.streaming_scheme_uvc),
     ) {
       showChoices(
-          R.string.settings_theme,
-          listOf(ThemePref.DARK, ThemePref.LIGHT, ThemePref.GOOGLE, ThemePref.BLACK),
-          ::themeLabel,
-          settings.theme,
-      ) { pref ->
-        settings.theme = pref
-        appliedTheme = pref
-        recreate()
-      }
+          R.string.settings_streaming_scheme,
+          listOf(R.string.streaming_scheme_uvc, R.string.streaming_scheme_usb, R.string.streaming_scheme_lan),
+          ::getString,
+          R.string.streaming_scheme_uvc,
+      ) { _ -> Unit }
     }
     addChoiceRow(
         R.string.settings_language,
@@ -180,12 +170,17 @@ class SettingsActivity : ComponentActivity() {
     ) {
       showChoices(
           R.string.settings_resolution,
-          listOf(ResolutionPref.AUTO, ResolutionPref.FHD, ResolutionPref.HD, ResolutionPref.SD),
+          listOf(ResolutionPref.AUTO, ResolutionPref.FHD, ResolutionPref.HD, ResolutionPref.SD, ResolutionPref.CUSTOM),
           ::resolutionLabel,
           settings.resolution,
       ) { pref ->
         materializePreset()
-        settings.resolution = pref
+        if (pref == ResolutionPref.CUSTOM) {
+          showCustomResolutionDialog()
+        } else {
+          settings.resolution = pref
+        }
+        rebuildRows()
       }
     }
     addChoiceRow(
@@ -289,6 +284,16 @@ class SettingsActivity : ComponentActivity() {
 
     addSection(R.string.settings_section_about)
     addTextRow(versionLabel(), getString(R.string.settings_about_note))
+    addTextRow(getString(R.string.settings_special_thanks), getString(R.string.settings_special_thanks_note))
+    val repoRow = inflateRow(R.string.settings_repository, R.string.settings_repository_url)
+    val repoValue = TextView(this)
+    repoValue.text = getString(R.string.settings_repository_url)
+    repoValue.setTextColor(primaryColor())
+    repoValue.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+    repoRow.findViewById<FrameLayout>(R.id.row_action).addView(repoValue)
+    repoRow.setOnClickListener {
+      startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.settings_repository_url))))
+    }
   }
 
   private fun addSection(titleRes: Int) {
@@ -409,14 +414,6 @@ class SettingsActivity : ComponentActivity() {
 
   // ---- labels ----
 
-  private fun themeLabel(pref: ThemePref): String =
-      when (pref) {
-        ThemePref.DARK -> getString(R.string.theme_dark)
-        ThemePref.LIGHT -> getString(R.string.theme_light)
-        ThemePref.GOOGLE -> getString(R.string.theme_google)
-        ThemePref.BLACK -> getString(R.string.theme_black)
-      }
-
   private fun languageLabel(pref: LanguagePref): String =
       when (pref) {
         LanguagePref.SYSTEM -> getString(R.string.language_system)
@@ -444,7 +441,29 @@ class SettingsActivity : ComponentActivity() {
         ResolutionPref.FHD -> getString(R.string.resolution_fhd)
         ResolutionPref.HD -> getString(R.string.resolution_hd)
         ResolutionPref.SD -> getString(R.string.resolution_sd)
+        ResolutionPref.CUSTOM -> getString(R.string.resolution_custom, settings.customResolutionWidth, settings.customResolutionHeight)
       }
+
+  private fun showCustomResolutionDialog() {
+    val view = layoutInflater.inflate(R.layout.dialog_custom_resolution, null)
+    val widthInput = view.findViewById<android.widget.EditText>(R.id.custom_width)
+    val heightInput = view.findViewById<android.widget.EditText>(R.id.custom_height)
+    widthInput.setText(settings.customResolutionWidth.toString())
+    heightInput.setText(settings.customResolutionHeight.toString())
+    AlertDialog.Builder(this, R.style.FelisLinkDialog)
+        .setTitle(R.string.resolution_custom_title)
+        .setView(view)
+        .setPositiveButton(android.R.string.ok) { _, _ ->
+          val width = widthInput.text.toString().toIntOrNull()?.coerceIn(320, 7680) ?: 1280
+          val height = heightInput.text.toString().toIntOrNull()?.coerceIn(240, 4320) ?: 720
+          settings.customResolutionWidth = width
+          settings.customResolutionHeight = height
+          settings.resolution = ResolutionPref.CUSTOM
+          rebuildRows()
+        }
+        .setNegativeButton(android.R.string.cancel, null)
+        .show()
+  }
 
   private fun fpsCapLabel(cap: Int): String =
       if (cap <= 0) getString(R.string.settings_fps_cap_unlimited)

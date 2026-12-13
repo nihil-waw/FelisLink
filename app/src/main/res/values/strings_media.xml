@@ -8,6 +8,7 @@
   <string name="recording_started">Recording started (video; audio when on second screen)</string>
   <string name="recording_denied">Recording was not authorised</string>
   <string name="recording_failed">Could not start recording</string>
+  <string name="recording_failed_reason">Could not start recording: %1$s</string>
   <string name="recording_saved">Recording saved to Movies/FelisLink</string>
   <string name="recording_notification_channel">Screen recording</string>
   <string name="recording_notification_channel_summary">Shown while FelisLink records the screen</string>

@@ -38,8 +38,8 @@ android {
     applicationId = "com.felislink.app"
     minSdk = 31
     targetSdk = 35
-    versionCode = 13
-    versionName = "0.5.8"
+    versionCode = 28
+    versionName = "0.5.9-rel-r14"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

@@ -21,18 +21,6 @@ import com.meta.usbvideo.usb.VideoStreamingConnection
 import kotlin.math.abs
 import kotlin.math.min
 
-/** App color theme. DARK is the previous FelisLink palette. */
-enum class ThemePref {
-  DARK,
-  LIGHT,
-  GOOGLE,
-  BLACK;
-
-  companion object {
-    fun fromName(name: String?): ThemePref = entries.firstOrNull { it.name == name } ?: DARK
-  }
-}
-
 /** Language selection. [tag] is null when the app should follow the system language. */
 enum class LanguagePref(val tag: String?) {
   SYSTEM(null),
@@ -75,7 +63,8 @@ enum class ResolutionPref {
   AUTO,
   FHD,
   HD,
-  SD;
+  SD,
+  CUSTOM;
 
   fun resolve(context: Context): Pair<Int, Int> =
       when (this) {
@@ -91,6 +80,10 @@ enum class ResolutionPref {
         FHD -> 1920 to 1080
         HD -> 1280 to 720
         SD -> 640 to 480
+        CUSTOM -> {
+          val store = SettingsStore.get(context)
+          store.customResolutionWidth to store.customResolutionHeight
+        }
       }
 
   companion object {
@@ -171,10 +164,6 @@ class SettingsStore private constructor(private val context: Context) {
 
   private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-  var theme: ThemePref
-    get() = ThemePref.fromName(prefs.getString(KEY_THEME, null))
-    set(value) = putString(KEY_THEME, value.name)
-
   var language: LanguagePref
     get() = LanguagePref.fromName(prefs.getString(KEY_LANGUAGE, null))
     set(value) = putString(KEY_LANGUAGE, value.name)
@@ -185,7 +174,24 @@ class SettingsStore private constructor(private val context: Context) {
 
   var resolution: ResolutionPref
     get() = ResolutionPref.fromName(prefs.getString(KEY_RESOLUTION, null))
-    set(value) = putString(KEY_RESOLUTION, value.name)
+    set(value) {
+      prefs.edit().putString(KEY_RESOLUTION, value.name).apply()
+      bumpRevision()
+    }
+
+  var customResolutionWidth: Int
+    get() = prefs.getInt(KEY_CUSTOM_RESOLUTION_WIDTH, 1280)
+    set(value) {
+      prefs.edit().putInt(KEY_CUSTOM_RESOLUTION_WIDTH, value).apply()
+      bumpRevision()
+    }
+
+  var customResolutionHeight: Int
+    get() = prefs.getInt(KEY_CUSTOM_RESOLUTION_HEIGHT, 720)
+    set(value) {
+      prefs.edit().putInt(KEY_CUSTOM_RESOLUTION_HEIGHT, value).apply()
+      bumpRevision()
+    }
 
   var colorFormat: ColorFormatPref
     get() = ColorFormatPref.fromName(prefs.getString(KEY_COLOR_FORMAT, null))
@@ -326,10 +332,11 @@ class SettingsStore private constructor(private val context: Context) {
 
   companion object {
     private const val PREFS_NAME = "felislink.settings"
-    private const val KEY_THEME = "theme"
     private const val KEY_LANGUAGE = "language"
     private const val KEY_ROTATION = "rotation"
     private const val KEY_RESOLUTION = "resolution"
+    private const val KEY_CUSTOM_RESOLUTION_WIDTH = "customResolutionWidth"
+    private const val KEY_CUSTOM_RESOLUTION_HEIGHT = "customResolutionHeight"
     private const val KEY_COLOR_FORMAT = "colorFormat"
     private const val KEY_HUD_ENABLED = "hudEnabled"
     private const val KEY_KEEP_SCREEN_ON = "keepScreenOn"

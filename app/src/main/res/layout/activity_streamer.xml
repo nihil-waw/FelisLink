@@ -38,5 +38,5 @@ limitations under the License.
       android:contentDescription="@string/settings_open"
       android:scaleType="centerInside"
       android:src="@drawable/ic_settings"
-      android:tint="?colorPrimary" />
+      android:tint="@color/felis_primary" />
 </FrameLayout>

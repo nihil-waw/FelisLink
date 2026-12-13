@@ -14,75 +14,35 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 -->
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
 
-  <!-- application theme. -->
-  <style name="Theme.UsbVideo" parent="Theme.AppCompat.DayNight.NoActionBar">
-  </style>
+  <attr name="felisPrimary" format="color" />
+  <attr name="felisSecondary" format="color" />
+  <attr name="felisError" format="color" />
+  <attr name="felisCard" format="color" />
 
-  <!-- Full screen theme. -->
-  <style name="Theme.UsbVideo.Fullscreen">
-    <item name="windowActionBar">false</item>
-    <item name="windowNoTitle">true</item>
+  <color name="felis_primary">#90CAF9</color>
+  <color name="felis_secondary">#B0BEC5</color>
+  <color name="felis_error">#EF5350</color>
+  <color name="felis_card">#2C2C2E</color>
+  <color name="felis_background">#1C1C1E</color>
+  <color name="felis_text_primary">#FFFFFF</color>
+  <color name="felis_text_secondary">#B0BEC5</color>
+
+  <style name="Theme.UsbVideo" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+    <item name="felisPrimary">@color/felis_primary</item>
+    <item name="felisSecondary">@color/felis_secondary</item>
+    <item name="felisError">@color/felis_error</item>
+    <item name="felisCard">@color/felis_card</item>
+    <item name="android:colorBackground">@color/felis_background</item>
+    <item name="android:textColorPrimary">@color/felis_text_primary</item>
+    <item name="android:textColorSecondary">@color/felis_text_secondary</item>
     <item name="android:windowFullscreen">true</item>
-    <item name="colorPrimary">#90CAF9</item>
-    <item name="colorOnPrimary">#1C1C1E</item>
-    <item name="colorError">#EF5350</item>
-    <item name="android:colorBackground">#1C1C1E</item>
-    <item name="android:textColorPrimary">#FFFFFF</item>
-    <item name="android:textColorSecondary">#B0BEC5</item>
-    <item name="colorSecondary">#B0BEC5</item>
-    <item name="cardBackgroundColor">#2C2C2E</item>
   </style>
 
+  <style name="Theme.UsbVideo.Fullscreen" parent="Theme.UsbVideo" />
 
-  <!-- Light theme: Material-like surfaces with dark text. -->
-  <style name="Theme.UsbVideo.Light">
-    <item name="windowActionBar">false</item>
-    <item name="windowNoTitle">true</item>
-    <item name="android:windowFullscreen">true</item>
-    <item name="colorPrimary">#1A73E8</item>
-    <item name="colorOnPrimary">#FFFFFF</item>
-    <item name="colorError">#D93025</item>
-    <item name="android:colorBackground">#F8FAFC</item>
-    <item name="android:textColorPrimary">#202124</item>
-    <item name="android:textColorSecondary">#5F6368</item>
-    <item name="colorSecondary">#5F6368</item>
-    <item name="cardBackgroundColor">#FFFFFF</item>
-  </style>
-
-  <!-- Google-style theme: Material blue accent on soft gray surfaces. -->
-  <style name="Theme.UsbVideo.Google">
-    <item name="windowActionBar">false</item>
-    <item name="windowNoTitle">true</item>
-    <item name="android:windowFullscreen">true</item>
-    <item name="colorPrimary">#4285F4</item>
-    <item name="colorOnPrimary">#FFFFFF</item>
-    <item name="colorError">#EA4335</item>
-    <item name="android:colorBackground">#F1F3F4</item>
-    <item name="android:textColorPrimary">#202124</item>
-    <item name="android:textColorSecondary">#5F6368</item>
-    <item name="colorSecondary">#34A853</item>
-    <item name="cardBackgroundColor">#FFFFFF</item>
-  </style>
-
-  <!-- True black theme for OLED secondary screens. -->
-  <style name="Theme.UsbVideo.Black">
-    <item name="windowActionBar">false</item>
-    <item name="windowNoTitle">true</item>
-    <item name="android:windowFullscreen">true</item>
-    <item name="colorPrimary">#8AB4F8</item>
-    <item name="colorOnPrimary">#000000</item>
-    <item name="colorError">#F28B82</item>
-    <item name="android:colorBackground">#000000</item>
-    <item name="android:textColorPrimary">#FFFFFF</item>
-    <item name="android:textColorSecondary">#B0BEC5</item>
-    <item name="colorSecondary">#B0BEC5</item>
-    <item name="cardBackgroundColor">#101010</item>
-  </style>
-
-  <!-- Translucent so the capture activity behind keeps its surface (and the stream) alive. -->
-  <style name="Theme.UsbVideo.Settings" parent="@style/Theme.UsbVideo.Fullscreen">
+  <style name="Theme.UsbVideo.Settings" parent="Theme.UsbVideo">
     <item name="android:windowIsTranslucent">true</item>
     <item name="android:windowBackground">@android:color/transparent</item>
     <item name="android:backgroundDimEnabled">true</item>
@@ -90,14 +50,14 @@ limitations under the License.
   </style>
 
   <style name="FelisLinkDialog" parent="@android:style/Theme.Material.Dialog.Alert">
-    <item name="android:colorAccent">@color/felislink_accent</item>
-    <item name="android:colorBackground">@color/felislink_chip_off</item>
-    <item name="android:textColorPrimary">@android:color/white</item>
-    <item name="android:textColorSecondary">@color/felislink_text_secondary</item>
+    <item name="android:colorAccent">@color/felis_primary</item>
+    <item name="android:colorBackground">@color/felis_card</item>
+    <item name="android:textColorPrimary">@color/felis_text_primary</item>
+    <item name="android:textColorSecondary">@color/felis_text_secondary</item>
   </style>
 
   <style name="status_title_text">
-    <item name="android:textColor">?colorPrimary</item>
+    <item name="android:textColor">@color/felis_primary</item>
     <item name="android:textSize">14sp</item>
     <item name="android:fontFamily">sans-serif</item>
     <item name="android:textStyle">bold</item>
@@ -106,26 +66,26 @@ limitations under the License.
 
   <style name="status_subtitle_text">
     <item name="android:textSize">11sp</item>
-    <item name="android:textColor">?colorSecondary</item>
+    <item name="android:textColor">@color/felis_secondary</item>
     <item name="android:fontFamily">sans-serif</item>
     <item name="android:lineHeight">16sp</item>
   </style>
 
   <style name="status_subtitle_warn">
     <item name="android:textSize">11sp</item>
-    <item name="android:textColor">?colorError</item>
+    <item name="android:textColor">@color/felis_error</item>
     <item name="android:fontFamily">sans-serif</item>
     <item name="android:lineHeight">16sp</item>
   </style>
 
   <style name="status_subtitle_error">
     <item name="android:textSize">11sp</item>
-    <item name="android:textColor">?colorError</item>
+    <item name="android:textColor">@color/felis_error</item>
     <item name="android:fontFamily">sans-serif</item>
     <item name="android:lineHeight">16sp</item>
   </style>
 
-  <style name="Body1" parent="TextAppearance.AppCompat.Body1"/>
-  <style name="H3" parent="TextAppearance.AppCompat.Headline"/>
+  <style name="Body1" parent="@android:style/TextAppearance.Material.Body1" />
+  <style name="H3" parent="@android:style/TextAppearance.Material.Headline" />
 
 </resources>

@@ -302,7 +302,21 @@ class StreamingViewHolder(
       UsbVideoNativeLibrary.setAudioRecordingEnabledNative(withAudio)
       Toast.makeText(rootView.context, R.string.recording_started, Toast.LENGTH_SHORT).show()
     } else {
-      Toast.makeText(rootView.context, R.string.recording_failed, Toast.LENGTH_SHORT).show()
+      val error = CaptureVideoRecorder.consumeLastError()
+      if (error != null) {
+        Log.e(TAG, "Recording start failed", error)
+        Toast.makeText(
+                rootView.context,
+                rootView.context.getString(
+                    R.string.recording_failed_reason,
+                    error.message ?: error.javaClass.simpleName,
+                ),
+                Toast.LENGTH_LONG,
+            )
+            .show()
+      } else {
+        Toast.makeText(rootView.context, R.string.recording_failed, Toast.LENGTH_SHORT).show()
+      }
     }
   }
 

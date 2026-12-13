@@ -13,13 +13,16 @@
   <string name="settings_section_display">画面与显示</string>
   <string name="settings_section_about">关于</string>
 
-  <string name="settings_theme">应用主题</string>
-  <string name="settings_theme_summary">选择应用配色。切换主题会重建当前页面。</string>
-  <string name="theme_dark">深色（经典）</string>
-  <string name="theme_light">浅色</string>
-  <string name="theme_google">谷歌 Material 风格</string>
-  <string name="theme_black">纯黑</string>
 
+  <string name="settings_streaming_scheme">串流方案</string>
+  <string name="settings_streaming_scheme_summary">占位入口：UVC 或 USB 方案，暂未实现具体逻辑。</string>
+  <string name="streaming_scheme_uvc">UVC</string>
+  <string name="streaming_scheme_usb">USB</string>
+  <string name="streaming_scheme_lan">局域网串流</string>
+  <string name="settings_special_thanks">特别鸣谢</string>
+  <string name="settings_special_thanks_note">感谢 Meta / facebookexperimental 提供 usb-video 基线，以及开源 USB Video Class 社区。</string>
+  <string name="settings_repository">软件代码仓库</string>
+  <string name="settings_repository_url">https://github.com/nihil-waw/FelisLink</string>
   <string name="settings_language">语言</string>
   <string name="settings_language_summary">跟随系统语言，或为 FelisLink 指定一种语言。</string>
   <string name="language_system">跟随系统</string>
@@ -37,6 +40,10 @@
   <string name="resolution_fhd">1920 × 1080</string>
   <string name="resolution_hd">1280 × 720</string>
   <string name="resolution_sd">640 × 480</string>
+  <string name="resolution_custom">自定义采集目标 %1$d × %2$d</string>
+  <string name="resolution_custom_title">自定义采集目标</string>
+  <string name="resolution_custom_width">宽度</string>
+  <string name="resolution_custom_height">高度</string>
 
   <string name="settings_color_format">色彩格式</string>
   <string name="settings_color_format_summary">首选的 UVC 像素格式。MJPEG 占用的 USB 带宽更少。</string>
@@ -125,12 +132,16 @@
 
   <!-- fill mode + status reset (0.5.2) -->
   <string name="settings_fill_mode">画面填充</string>
-  <string name="settings_fill_mode_summary">采集画面怎么铺到屏幕上。</string>
-  <string name="fill_mode_original">原始（等比例，留黑边）</string>
-  <string name="fill_mode_stretch">拉伸（填满，可能变形）</string>
-  <string name="fill_mode_crop">裁切（填满，等比例裁边）</string>
+  <string name="settings_fill_mode_summary">采集画面如何显示在屏幕上。</string>
+  <string name="fill_mode_original">原始（完整显示，可能黑边）</string>
+  <string name="fill_mode_stretch">拉伸（铺满，可能变形）</string>
+  <string name="fill_mode_crop">裁切（铺满，不变形，裁边）</string>
   <string name="reset_streaming">重置</string>
-  <string name="reset_streaming_done">已按当前设置重新匹配：%1$s</string>
+  <string name="end_streaming">结束串流</string>
+  <string name="end_streaming_done">已结束串流</string>
+  <string name="reset_streaming_done">已按所选格式重置串流：%1$s</string>
   <string name="reset_streaming_failed">重置失败：没有可用的采集格式</string>
   <string name="reset_streaming_need_card">重置失败：采集卡还没连上</string>
+  <string name="custom_resolution_not_supported">自定义采集目标 %1$d × %2$d 不在当前采集卡支持列表中，已显示最接近的可用尺寸。</string>
+  <string name="custom_resolution_badge">（自定义采集目标）</string>
 </resources>
