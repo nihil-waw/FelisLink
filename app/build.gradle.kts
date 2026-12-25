@@ -15,7 +15,7 @@
  */
 // FELISLINK-SIGNING-START
 // CI injects FELISLINK_KEYSTORE_* env vars; local builds may set the same names in ~/.gradle/gradle.properties.
-val releaseKeystoreFile: String? = providers.gradleProperty("felislink.keystore.file").orNull
+val releaseKeystoreFile: String? = providers.environmentVariable("FELISLINK_KEYSTORE_FILE").orElse(providers.gradleProperty("felislink.keystore.file")).orNull
 val releaseKeystorePassword: String? = providers.environmentVariable("FELISLINK_KEYSTORE_PASSWORD").orElse(providers.gradleProperty("FELISLINK_KEYSTORE_PASSWORD")).orNull
 val releaseKeyAlias: String? = providers.environmentVariable("FELISLINK_KEY_ALIAS").orElse(providers.gradleProperty("FELISLINK_KEY_ALIAS")).orNull
 val releaseKeyPassword: String? = providers.environmentVariable("FELISLINK_KEY_PASSWORD").orElse(providers.gradleProperty("FELISLINK_KEY_PASSWORD")).orNull

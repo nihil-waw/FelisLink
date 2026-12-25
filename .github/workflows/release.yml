@@ -69,6 +69,7 @@ jobs:
           printf '%s' "$FELISLINK_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/felislink-release.jks"
           chmod 600 "$RUNNER_TEMP/felislink-release.jks"
           echo "FELISLINK_KEYSTORE_FILE=$RUNNER_TEMP/felislink-release.jks" >> "$GITHUB_ENV"
+          echo "ORG_GRADLE_PROJECT_felislink.keystore.file=$RUNNER_TEMP/felislink-release.jks" >> "$GITHUB_ENV"
 
       - name: Verify signing configuration
         shell: bash
@@ -82,13 +83,6 @@ jobs:
           FELISLINK_KEY_PASSWORD: ${{ secrets.FELISLINK_KEY_PASSWORD }}
         shell: bash
         run: ./gradlew :app:assembleRelease --no-daemon
-
-      - name: Show APK outputs (debug)
-        shell: bash
-        run: |
-          echo "== release dir =="
-          find app/build/outputs -name "*.apk" -o -name "*.apk.*" | head -20
-          ls -la app/build/outputs/apk/release/ 2>&1 || true
 
       - name: Verify APK signature (APK Signature Scheme v2)
         env:
@@ -120,6 +114,7 @@ jobs:
           fi
           short_version="${version_name%%-*}"
           src="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$src" ]; then src="app/build/outputs/apk/release/app-release-unsigned.apk"; fi
           dst="FelisLink-${short_version}.apk"
           cp "$src" "$dst"
           echo "version=$version_name" >> "$GITHUB_OUTPUT"
