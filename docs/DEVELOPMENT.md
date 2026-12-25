@@ -10,6 +10,14 @@
 
 # 变更日志（CHANGELOG）
 
+## [0.5.9-rel-r14 自签名发布包] - 2026-12-25
+
+### Build
+- 首次产出带正式签发链路的 release APK：用自签名密钥（alias `Lysvia`，RSA 2048，有效期 10000 天）对 `:app:assembleRelease` 产物签名，`apksigner` 校验 v2 方案通过。
+- 产物：`发布包/FelisLink-0.5.9-rel-r14-release.apk`（13.5 MB，versionCode 28 / versionName 0.5.9-rel-r14，minSdk 31，arm64-v8a），附 `.sha256`。
+- 签名证书 DN 为 `CN=Lysvia, OU=FelisLink, O=FelisLink, C=CN`，SHA-256 指纹 `f63aa792...9565719`。
+- 仅签名重打包，未改代码与版本号；与既有 debug 包证书不同，不能覆盖安装，需先卸载 debug 版。
+
 ## [0.5.9-rel-r1 ~ rel-r14] - 2026-11-27
 
 ### Fixed

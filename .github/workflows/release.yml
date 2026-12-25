@@ -1,0 +1,142 @@
+name: Android Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to publish (for example v0.5.7)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve release tag
+        id: tag
+        shell: bash
+        run: |
+          tag="${{ github.event.inputs.tag }}"
+          if [ -z "$tag" ]; then
+            tag="${{ github.ref_name }}"
+          fi
+          case "$tag" in
+            v*) ;;
+            *) echo "Release tag must start with v (for example v0.5.7), got: $tag" >&2; exit 1 ;;
+          esac
+          echo "name=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.tag.outputs.name }}
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Unit tests
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
+
+      - name: Decode signing keystore
+        env:
+          FELISLINK_KEYSTORE_BASE64: ${{ secrets.FELISLINK_KEYSTORE_BASE64 }}
+        shell: bash
+        run: |
+          if [ -z "$FELISLINK_KEYSTORE_BASE64" ]; then
+            echo "::error::Secret FELISLINK_KEYSTORE_BASE64 is required for signed release builds" >&2
+            exit 1
+          fi
+          printf '%s' "$FELISLINK_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/felislink-release.jks"
+          chmod 600 "$RUNNER_TEMP/felislink-release.jks"
+          echo "FELISLINK_KEYSTORE_FILE=$RUNNER_TEMP/felislink-release.jks" >> "$GITHUB_ENV"
+
+      - name: Verify signing configuration
+        shell: bash
+        run: |
+          test -s "$FELISLINK_KEYSTORE_FILE"
+
+      - name: Build signed release APK
+        env:
+          FELISLINK_KEYSTORE_PASSWORD: ${{ secrets.FELISLINK_KEYSTORE_PASSWORD }}
+          FELISLINK_KEY_ALIAS: ${{ secrets.FELISLINK_KEY_ALIAS }}
+          FELISLINK_KEY_PASSWORD: ${{ secrets.FELISLINK_KEY_PASSWORD }}
+        shell: bash
+        run: ./gradlew :app:assembleRelease --no-daemon
+
+      - name: Verify APK signature (APK Signature Scheme v2)
+        env:
+          ANDROID_BUILD_TOOLS_VERSION: "35.0.0"
+          FELISLINK_KEY_ALIAS: ${{ secrets.FELISLINK_KEY_ALIAS }}
+        shell: bash
+        run: |
+          APKSIGNER="$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS_VERSION/apksigner"
+          if [ ! -x "$APKSIGNER" ]; then
+            APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          fi
+          APK="app/build/outputs/apk/release/app-release.apk"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          "$APKSIGNER" verify --min-sdk-version 31 --max-sdk-version 35 --verbose "$APK"
+          signer="$("$APKSIGNER" verify --print-certs "$APK" | grep -i 'Signer #1 certificate DN:' | head -1)"
+          echo "Signed by: $signer"
+          echo "$signer" | grep -qi "$FELISLINK_KEY_ALIAS" || {
+            echo "::warning::Signer DN does not contain key alias '$FELISLINK_KEY_ALIAS'; confirm keystore/secrets pairing if unexpected."
+          }
+
+      - name: Collect release APK
+        id: apk
+        shell: bash
+        run: |
+          version_name="$(grep -E '^[[:space:]]*versionName[[:space:]]*=' app/build.gradle.kts | head -1 | sed -E 's/.*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/')"
+          if [ -z "$version_name" ]; then
+            echo "::error::Unable to parse versionName from app/build.gradle.kts" >&2
+            exit 1
+          fi
+          src="app/build/outputs/apk/release/app-release.apk"
+          dst="FelisLink-$version_name-release.apk"
+          cp "$src" "$dst"
+          echo "version=$version_name" >> "$GITHUB_OUTPUT"
+          echo "asset=$dst" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "$dst" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload signed APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FelisLink-${{ steps.apk.outputs.version }}-release
+          path: ${{ steps.apk.outputs.asset }}
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.name }}
+          name: FelisLink ${{ steps.apk.outputs.version }}
+          files: ${{ steps.apk.outputs.asset }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          body: |
+            Signed release APK for **FelisLink ${{ steps.apk.outputs.version }}**.
+
+            - Artifact: `${{ steps.apk.outputs.asset }}`
+            - SHA-256: `${{ steps.apk.outputs.sha256 }}`
+            - Min SDK: 31 (Android 12), arm64-v8a
+            - Verified with apksigner v2 scheme before publishing
