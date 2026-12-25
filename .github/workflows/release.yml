@@ -83,6 +83,13 @@ jobs:
         shell: bash
         run: ./gradlew :app:assembleRelease --no-daemon
 
+      - name: Show APK outputs (debug)
+        shell: bash
+        run: |
+          echo "== release dir =="
+          find app/build/outputs -name "*.apk" -o -name "*.apk.*" | head -20
+          ls -la app/build/outputs/apk/release/ 2>&1 || true
+
       - name: Verify APK signature (APK Signature Scheme v2)
         env:
           ANDROID_BUILD_TOOLS_VERSION: "35.0.0"
