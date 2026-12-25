@@ -16,6 +16,19 @@
 - 为通过 GitHub Actions 产出签名发布包而升级版本号：`versionCode` 28 → 29，`versionName` 0.5.9-rel-r14 → 0.5.9-rel-r15。
 - 发布流程改为手动触发（`workflow_dispatch`），资产名固定为 `FelisLink-0.5.9.apk`；签名密钥走仓库 Secrets。
 
+## [0.5.9-rel-r15 GitHub Release 出包修复] - 2026-12-25
+
+### Fixed
+- CI 产出的 release 包是 `app-release-unsigned.apk`（未签名）：`releaseKeystoreFile` 只读 Gradle 属性
+  `felislink.keystore.file`，workflow 只把 keystore 路径写进 `GITHUB_ENV`（环境变量），`hasReleaseSigning` 为 false。
+  修复：`build.gradle.kts` 优先读环境变量 `FELISLINK_KEYSTORE_FILE`（回落 Gradle 属性）；workflow 同时写入
+  `ORG_GRADLE_PROJECT_felislink.keystore.file`；收集步骤兼容 unsigned 文件名以便报错更直观。
+- `setup-android@v3` 在 GitHub 上 `sdkmanager tools` 取不到包导致 CI 直接失败，两个 workflow 升到 `@v4`。
+
+### Verified
+- `v0.5.9` tag 触发 Android Release 成功，GitHub Release 资产 `FelisLink-0.5.9.apk`（13.5 MB，versionCode 29 /
+  0.5.9-rel-r15）；下载后 `apksigner` 验签：v2 ✅，CN=Lysvia，证书 SHA-256 `f63aa792...9565719`。
+
 ## [0.5.9-rel-r14 自签名发布包] - 2026-12-25
 
 ### Build
