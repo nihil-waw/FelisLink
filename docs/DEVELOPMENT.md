@@ -10,6 +10,12 @@
 
 # 变更日志（CHANGELOG）
 
+## [0.5.9-rel-r15] - 2026-12-25
+
+### Build
+- 为通过 GitHub Actions 产出签名发布包而升级版本号：`versionCode` 28 → 29，`versionName` 0.5.9-rel-r14 → 0.5.9-rel-r15。
+- 发布流程改为手动触发（`workflow_dispatch`），资产名固定为 `FelisLink-0.5.9.apk`；签名密钥走仓库 Secrets。
+
 ## [0.5.9-rel-r14 自签名发布包] - 2026-12-25
 
 ### Build

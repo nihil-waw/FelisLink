@@ -26,7 +26,7 @@ FelisLink 基于 Meta 开源的 [facebookexperimental/usb-video](https://github.
 
 ## 当前状态
 
-版本 **0.5.9-rel-r14**（versionCode 28，应用名 `FelisLink`，包名 `com.felislink.app`）。
+版本 **0.5.9-rel-r15**（versionCode 29，应用名 `FelisLink`，包名 `com.felislink.app`）。
 
 已实现的东西（也就是这套代码当前的全部能力）：
 
@@ -282,6 +282,7 @@ docs/DEVELOPMENT.md               开发过程记录（每轮的改动、踩坑�
 
 | 版本 | 发布日期 | 说明 |
 |---|---|---|
+| 0.5.9-rel-r15 | 2026-12-25 | [详情](docs/DEVELOPMENT.md) |
 | 0.5.9-rel-r14 | 2026-11-27 | [详情](docs/DEVELOPMENT.md) |
 | 0.5.9-rel-r13 | 2026-11-27 | [详情](docs/DEVELOPMENT.md) |
 | 0.5.9-rel-r12 | 2026-11-27 | [详情](docs/DEVELOPMENT.md) |

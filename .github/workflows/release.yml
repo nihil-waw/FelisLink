@@ -111,17 +111,19 @@ jobs:
             echo "::error::Unable to parse versionName from app/build.gradle.kts" >&2
             exit 1
           fi
+          short_version="${version_name%%-*}"
           src="app/build/outputs/apk/release/app-release.apk"
-          dst="FelisLink-$version_name-release.apk"
+          dst="FelisLink-${short_version}.apk"
           cp "$src" "$dst"
           echo "version=$version_name" >> "$GITHUB_OUTPUT"
           echo "asset=$dst" >> "$GITHUB_OUTPUT"
           echo "sha256=$(sha256sum "$dst" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "Collected $dst from $version_name"
 
       - name: Upload signed APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FelisLink-${{ steps.apk.outputs.version }}-release
+          name: FelisLink-${{ steps.apk.outputs.version }}
           path: ${{ steps.apk.outputs.asset }}
           if-no-files-found: error
 
